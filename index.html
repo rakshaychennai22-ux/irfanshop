@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Shop Billing</title>
+<meta name="theme-color" content="#2B2E33">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="cup-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <polygon points="16,14 32,14 27,34 21,34" fill="var(--gold)"/>
+        <ellipse cx="24" cy="35.5" rx="14" ry="3.5" fill="var(--ivory)"/>
+        <path d="M14 12 C11 9, 11 6, 14 3" stroke="var(--ivory)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M21 12 C18 9, 18 6, 21 3" stroke="var(--ivory)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span id="shopNameDisplay">My Shop</span>
+    </div>
+    <div class="topbar-counter" title="Total items sold">
+      <span class="topbar-counter-num" id="topSoldCount">0</span>
+      <span class="topbar-counter-label">sold</span>
+    </div>
+  </header>
+
+  <!-- ===== SCREENS ===== -->
+  <main id="mainArea">
+
+    <!-- ---- BILL SCREEN ---- -->
+    <section id="screen-bill" class="screen active">
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+
+    <!-- ---- REPORTS SCREEN ---- -->
+    <section id="screen-reports" class="screen">
+      <div class="section-header">
+        <h1>Sales Report</h1>
+      </div>
+
+      <div class="report-tabs">
+        <button class="report-tab active" data-range="today">Today</button>
+        <button class="report-tab" data-range="month">This Month</button>
+        <button class="report-tab" data-range="all">All Time</button>
+      </div>
+
+      <div class="report-stats">
+        <div class="stat-card">
+          <span class="stat-num" id="statRevenue">₹0</span>
+          <span class="stat-label">Revenue</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="statItemsSold">0</span>
+          <span class="stat-label">Items Sold</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="statBills">0</span>
+          <span class="stat-label">Bills</span>
+        </div>
+      </div>
+
+      <button id="btnDownloadCsv" class="btn btn-secondary btn-wide">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download CSV
+      </button>
+
+      <div class="section-subheader">Recent Bills</div>
+      <div id="transactionList" class="transaction-list"></div>
+    </section>
+
+    <!-- ---- SETTINGS SCREEN ---- -->
+    <section id="screen-settings" class="screen">
+      <div class="section-header">
+        <h1>Settings</h1>
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label" for="inputShopName">Shop Name</label>
+        <input type="text" id="inputShopName" class="settings-input" placeholder="My Shop">
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Payment QR Code</label>
+        <p class="settings-hint">Upload the QR image customers scan to pay you. This will show on the Pay screen.</p>
+        <div id="qrPreviewWrap" class="qr-preview-wrap hidden">
+          <img id="qrPreview" class="qr-preview" alt="Payment QR">
+        </div>
+        <button id="btnUploadQr" class="btn btn-secondary btn-wide">
+          <svg viewBox="0 0 24 24" class="icon"><rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="2" fill="none"/><rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2" fill="none"/><rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z" fill="currentColor"/></svg>
+          Upload QR Image
+        </button>
+        <input type="file" id="qrFileInput" accept="image/*" class="hidden-input">
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Backup &amp; Restore</label>
+        <p class="settings-hint">Everything is saved only on this phone. Back up regularly so you never lose your items or sales history.</p>
+        <button id="btnBackup" class="btn btn-secondary btn-wide">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Backup All Data
+        </button>
+        <button id="btnRestore" class="btn btn-secondary btn-wide">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M12 21V9m0 0l-4 4m4-4l4 4M4 5h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Restore From Backup
+        </button>
+        <input type="file" id="restoreFileInput" accept="application/json" class="hidden-input">
+      </div>
+
+      <div class="settings-card">
+        <label class="settings-label">Manage Items</label>
+        <p class="settings-hint">Tap and hold any item photo on the Bill screen to edit its price or delete it.</p>
+      </div>
+
+      <div class="app-version">Bakery Billing · works fully offline</div>
+    </section>
+
+  </main>
+
+  <!-- ===== CART BAR (bill screen only) ===== -->
+  <div id="cartBar" class="cart-bar hidden">
+    <div class="cart-bar-info">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-amount" id="cartTotalAmount">₹0</span>
+    </div>
+    <div class="cart-bar-actions">
+      <button id="btnClearCart" class="btn btn-clear" aria-label="Clear cart">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btnPayNow" class="btn btn-pay">
+        <svg viewBox="0 0 24 24" class="icon"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 9h18M7 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Pay Now
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottomnav">
+    <button class="navbtn active" data-screen="bill" aria-label="Bill">
+      <svg viewBox="0 0 24 24" class="icon"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Bill</span>
+    </button>
+    <button class="navbtn" data-screen="reports" aria-label="Reports">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M4 20V10M12 20V4M20 20v-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span>Reports</span>
+    </button>
+    <button class="navbtn" data-screen="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Floating add-item button -->
+  <button id="fabAddItem" class="fab" aria-label="Add item">
+    <svg viewBox="0 0 24 24" class="icon"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+  </button>
+
+</div>
+
+<!-- ===== MODAL: ADD / EDIT ITEM ===== -->
+<div id="modalItem" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 id="modalItemTitle">Add Item</h2>
+      <button class="modal-close" data-close="modalItem" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="photo-capture-wrap">
+      <div id="photoPreviewBox" class="photo-preview-box">
+        <svg viewBox="0 0 24 24" class="icon icon-xl"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.3" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
+        <img id="photoPreviewImg" class="hidden">
+      </div>
+      <button id="btnTakePhoto" class="btn btn-secondary btn-wide">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.3" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+        Take Photo
+      </button>
+      <input type="file" id="photoFileInput" accept="image/*" capture="environment" class="hidden-input">
+    </div>
+
+    <label class="settings-label" for="inputItemPrice">Price (₹)</label>
+    <input type="number" id="inputItemPrice" class="price-input" inputmode="decimal" placeholder="0" min="0" step="1">
+
+    <label class="settings-label" for="inputItemName">Name <span class="optional-tag">(optional)</span></label>
+    <input type="text" id="inputItemName" class="settings-input" placeholder="e.g. Tea">
+
+    <div class="modal-actions">
+      <button id="btnDeleteItem" class="btn btn-danger hidden">Delete</button>
+      <button id="btnSaveItem" class="btn btn-pay btn-wide">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: PAY ===== -->
+<div id="modalPay" class="modal-overlay hidden">
+  <div class="modal-sheet modal-pay-sheet">
+    <div class="modal-header">
+      <h2>Scan &amp; Pay</h2>
+      <button class="modal-close" data-close="modalPay" aria-label="Close">&times;</button>
+    </div>
+    <div class="pay-total-display">
+      <span class="pay-total-label">Amount to pay</span>
+      <span class="pay-total-amount" id="payTotalAmount">₹0</span>
+    </div>
+    <div id="payQrWrap" class="pay-qr-wrap">
+      <img id="payQrImg" class="pay-qr-img hidden" alt="Payment QR code">
+      <div id="payQrMissing" class="pay-qr-missing">
+        <p>No QR uploaded yet.</p>
+        <p class="settings-hint">Go to Settings → Upload QR Image</p>
+      </div>
+    </div>
+    <button id="btnConfirmPaid" class="btn btn-confirm btn-wide">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Payment Received
+    </button>
+  </div>
+</div>
+
+<!-- ===== MODAL: CONFIRM (generic) ===== -->
+<div id="modalConfirm" class="modal-overlay hidden">
+  <div class="modal-sheet modal-confirm-sheet">
+    <p id="confirmMessage" class="confirm-message">Are you sure?</p>
+    <div class="modal-actions">
+      <button id="btnConfirmCancel" class="btn btn-secondary btn-wide">Cancel</button>
+      <button id="btnConfirmOk" class="btn btn-danger btn-wide">Yes, Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
